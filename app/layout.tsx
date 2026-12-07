@@ -40,14 +40,14 @@ export default async function RootLayout({
               {isDisplayRoute ? (
                 <>
                   <Toaster />
-                  <main className="flex-1">{children}</main>
+                  <main className="flex-1 min-w-0">{children}</main>
                 </>
               ) : (
                 <SidebarProvider>
                   <NavWrapper />
                   <Toaster />
                   {/* This is critical */}
-                  <main className="flex-1">{children}</main>
+                  <main className="flex-1 min-w-0">{children}</main>
                 </SidebarProvider>
               )}
             </TeamProvider>

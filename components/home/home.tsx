@@ -7,7 +7,11 @@ import { Instagram } from "lucide-react";
 import { Card, CardContent } from "../ui/card";
 import { TeamHomepageData } from "@/server/actions/get-team-homepage-data";
 import { HomeTeamSnapshot } from "@/server/actions/get-home-team-snapshot";
-import { TitleCarousel } from "./title-carousel";
+import LandingHero from "./landing/hero";
+import ScoreCountdown from "./landing/score-countdown";
+import Marquee from "./landing/marquee";
+import FeatureRail from "./landing/feature-rail";
+import SiteFooter from "./landing/site-footer";
 import { UpcomingFixtures } from "./upcoming-fixtures";
 import { LeagueSnapshot } from "./league-snapshot";
 
@@ -31,34 +35,38 @@ export function Home({ userName, userImageUrl, linkedPlayer, teamData, snapshot 
     !!snapshot && (snapshot.upcomingFixtures.length > 0 || (snapshot.league?.rows.length ?? 0) > 0);
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-3xl mx-auto px-4">
-
-      {/* Hero — SGOR branding stays at the top of the page */}
-      <section className="relative flex flex-col items-center justify-center text-center pt-18 pb-8">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-          className="w-full"
-        >
-          {/* App branding — always shown */}
-          <Image src="/sgor-logo.png" alt="SGOR+" width={80} height={80} unoptimized className="mx-auto h-20 w-20 object-contain dark:hidden" />
-          <Image src="/sgor-logo-dark.png" alt="SGOR+" width={80} height={80} unoptimized className="mx-auto h-20 w-20 object-contain hidden dark:block" />
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mt-3">SGOR+</h1>
-        </motion.div>
-      </section>
-
+    <div className="min-h-screen bg-zinc-950">
+      {/* Landing: 3D board hero → 501 countdown → ticker → feature rail.
+          data-nav-theme="dark" tells the nav to switch to its dark styling here. */}
+      <div data-nav-theme="dark">
+      <LandingHero
+        primaryHref="/fixtures"
+        primaryLabel={userName ? "View fixtures" : "Get started"}
+        secondaryHref={linkedPlayer ? `/player/${linkedPlayer.id}` : "#features"}
+        secondaryLabel={linkedPlayer ? "My profile" : "Explore features"}
+      />
+      <ScoreCountdown />
+      <Marquee />
+      <FeatureRail />
       </div>
 
-      {/* 3D scroll-driven title carousel */}
-      <TitleCarousel />
+      {/* Your board — same dark treatment as the landing. `dark` re-themes the
+          cards/tokens inside; data-nav-theme keeps the nav dark over it. */}
+      {(teamData || userName || hasSnapshot) && (
+      <section data-nav-theme="dark" className="dark border-t border-white/10 bg-zinc-950 text-foreground">
+      {/* Title and board share one column so the board runs the length of the title. */}
+      <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8 sm:py-24">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-green-400 sm:text-xs">● Your board</p>
+          <h2 className="mt-3 text-4xl font-black tracking-tight sm:text-5xl sm:tracking-[-0.035em]">
+            Match night, <span className="text-zinc-500">at a glance.</span>
+          </h2>
+        </div>
 
-      <div className="max-w-3xl mx-auto px-4">
-
+        <div className="mt-10 grid gap-10">
       {/* Team details — shown when logged in */}
       {(teamData || userName) && (
-      <section className="pt-4 pb-2">
+      <div className="space-y-4">
 
           {/* Team card — shown when logged in with an active team */}
           {teamData && (
@@ -66,11 +74,11 @@ export function Home({ userName, userImageUrl, linkedPlayer, teamData, snapshot 
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.25 }}
-              className="mt-6 rounded-xl border bg-muted/40 text-left overflow-hidden"
+              className="rounded-3xl border border-white/10 bg-white/[0.03] text-left overflow-hidden"
             >
               {/* Team identity row */}
               <div className="px-5 py-4">
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">Your team</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-green-400 mb-3">Your team</p>
                 <div className="flex items-center gap-3">
                   {teamLogo ? (
                     <Image src={teamLogo} alt={teamName} width={44} height={44} unoptimized className="h-11 w-11 rounded-full object-contain border bg-background shrink-0" />
@@ -118,7 +126,7 @@ export function Home({ userName, userImageUrl, linkedPlayer, teamData, snapshot 
               {/* Sponsors */}
               {sponsors.length > 0 && (
                 <div className="border-t px-5 py-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">Your Team Sponsors</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-green-400 mb-3">Your Team Sponsors</p>
                   <div className="flex flex-wrap justify-center gap-3">
                     {sponsors.map((sponsor) => {
                       const inner = (
@@ -144,7 +152,7 @@ export function Home({ userName, userImageUrl, linkedPlayer, teamData, snapshot 
               {/* Your profile — sits inside the team box */}
               {userName && (
                 <div className="border-t px-5 py-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">Your profile</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-green-400 mb-3">Your profile</p>
                   <div className="flex items-center gap-3">
                     {(linkedPlayer?.imgUrl ?? userImageUrl) && (
                       <Image
@@ -208,12 +216,12 @@ export function Home({ userName, userImageUrl, linkedPlayer, teamData, snapshot 
               </Card>
             </motion.div>
           )}
-      </section>
+      </div>
       )}
 
       {/* Season snapshot: upcoming fixtures + league table */}
       {hasSnapshot && (
-        <div className="border-t">
+        <div className="space-y-12">
           {snapshot!.upcomingFixtures.length > 0 && (
             <UpcomingFixtures fixtures={snapshot!.upcomingFixtures} />
           )}
@@ -222,8 +230,12 @@ export function Home({ userName, userImageUrl, linkedPlayer, teamData, snapshot 
           )}
         </div>
       )}
-
+        </div>
       </div>
+      </section>
+      )}
+
+      <SiteFooter />
     </div>
   );
 }
