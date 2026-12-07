@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import { ChevronDown, ChevronRight, Menu, User, X } from "lucide-react";
@@ -105,6 +106,48 @@ export function Nav({
   userRole?: string | null;
 }) {
   const [isMobileOpen, setIsMobileOpen] = React.useState(false);
+
+  // Publish the nav's real height as --nav-height so sidebar layouts can sit
+  // flush beneath it (its height varies with the profile/team rows and screen size).
+  const headerRef = React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const publish = () =>
+      document.documentElement.style.setProperty("--nav-height", `${el.offsetHeight}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Switch the bar to its dark styling while it sits over a section marked
+  // data-nav-theme="dark" (e.g. the landing page), so it doesn't clash.
+  const pathname = usePathname();
+  const [overDark, setOverDark] = React.useState(false);
+  React.useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const header = headerRef.current;
+      if (!header) return;
+      const below = document.elementFromPoint(window.innerWidth / 2, header.offsetHeight + 1);
+      setOverDark(!!below?.closest('[data-nav-theme="dark"]'));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    const settle = setTimeout(check, 300); // after the new page's content mounts
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(settle);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [pathname]);
   const [submenuOpen, setSubmenuOpen] = React.useState<Record<string, boolean>>({});
   const { switchTeam, isPending } = useTeam();
 
@@ -112,9 +155,12 @@ export function Nav({
 
   return (
     <header
+      ref={headerRef}
       className={cn(
-        "fixed top-0 left-0 z-50 w-full border-b md:backdrop-blur-md",
-        isMobileOpen ? "bg-white dark:bg-black" : "bg-background/70",
+        "fixed top-0 left-0 z-50 w-full border-b text-foreground transition-colors duration-300 md:backdrop-blur-md",
+        // `dark` re-themes the bar's CSS variables (and its children) locally.
+        overDark && "dark border-white/10",
+        isMobileOpen ? "bg-background" : overDark ? "bg-zinc-950/55 backdrop-blur-md" : "bg-background/70",
       )}
     >
       <div className="container mx-auto flex items-center justify-between px-4 py-2">

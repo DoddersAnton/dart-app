@@ -15,7 +15,7 @@ export default function SettingsLayout({
         items={settingsSidebarItems}
       />
 
-      <SidebarInset className="mt-[88px]">
+      <SidebarInset className="mt-(--nav-height)">
         {/* Page header */}
         <header className="flex h-14 items-center gap-2 border-b px-4">
           <SidebarTrigger />

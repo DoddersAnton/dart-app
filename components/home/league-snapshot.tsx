@@ -16,15 +16,15 @@ export function LeagueSnapshot({ league }: { league: HomeLeagueSnapshot }) {
   if (league.rows.length === 0) return null;
 
   return (
-    <section className="py-12">
-      <div className="mb-6 flex items-end justify-between">
+    <section>
+      <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-green-400">
             {league.seasonName}
             {league.divisionName ? ` · ${league.divisionName}` : ""}
             {league.weekNo != null ? ` · Week ${league.weekNo}` : ""}
           </p>
-          <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+          <h3 className="mt-1 flex items-center gap-2 text-2xl font-black tracking-tight sm:text-3xl">
             <Trophy className="h-5 w-5 text-amber-500" />
             League table
             {league.isComplete && (
@@ -32,9 +32,9 @@ export function LeagueSnapshot({ league }: { league: HomeLeagueSnapshot }) {
                 FINAL
               </span>
             )}
-          </h2>
+          </h3>
         </div>
-        <Link href="/fixtures/league-table" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors">
+        <Link href="/fixtures/league-table" className="inline-flex shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-green-400 transition-colors">
           Full table <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -44,11 +44,11 @@ export function LeagueSnapshot({ league }: { league: HomeLeagueSnapshot }) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-40px" }}
         transition={{ duration: 0.5 }}
-        className="overflow-hidden rounded-xl border bg-card"
+        className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]"
       >
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b bg-muted/40 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b border-white/10 bg-white/[0.04] text-left font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
               <th className="px-3 py-2 font-medium">#</th>
               <th className="px-3 py-2 font-medium">Team</th>
               <th className="px-2 py-2 text-center font-medium">P</th>
@@ -64,7 +64,7 @@ export function LeagueSnapshot({ league }: { league: HomeLeagueSnapshot }) {
               return (
                 <tr
                   key={row.teamId}
-                  className={`border-b last:border-0 ${isMine ? "bg-primary/5 font-semibold" : ""}`}
+                  className={`border-b border-white/5 last:border-0 ${isMine ? "bg-green-500/10 font-semibold" : ""}`}
                 >
                   <td className="px-3 py-2">
                     <span className="inline-flex items-center gap-1">
@@ -74,7 +74,7 @@ export function LeagueSnapshot({ league }: { league: HomeLeagueSnapshot }) {
                   </td>
                   <td className="max-w-[160px] truncate px-3 py-2">
                     {row.teamName}
-                    {isMine && <span className="ml-1.5 text-[10px] text-primary">You</span>}
+                    {isMine && <span className="ml-1.5 rounded-full bg-green-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-green-400">You</span>}
                   </td>
                   <td className="px-2 py-2 text-center text-muted-foreground">{row.played}</td>
                   <td className="hidden px-2 py-2 text-center text-muted-foreground sm:table-cell">{row.wins}</td>
