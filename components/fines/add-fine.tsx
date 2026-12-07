@@ -52,7 +52,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
-import { Input } from "../ui/input";
+import PlayerCombobox from "./player-combobox";
+import QuantityInput from "./quantity-input";
 
 interface FormProps {
   playersListData: {
@@ -266,43 +267,23 @@ useEffect(() => {
                   onSubmit={form.handleSubmit(onSubmit)}
                   className="space-y-4"
                 >
-                <div className="grid w-full items-center gap-4"></div>
                 <FormField
                   control={form.control}
                   name="playerId"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Player Name</FormLabel>
-                      <Select
-                        onValueChange={(value) => {
-                          const next = Number(value);
-                          const safeNext = Number.isNaN(next) ? undefined : next;
-                          field.onChange(safeNext);
-                          setSelectedPlayer(safeNext ?? null);
-                        }}
-                        value={
-                          field.value === undefined || field.value === null
-                            ? ""
-                            : String(field.value)
-                        }
-                      >
-                        <FormControl>
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select a player to fine" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {playersListData.map((player) => (
-                            <SelectItem
-                              key={player.id}
-                              value={player.id.toString()}
-                            >
-                              {player.name}{" "}
-                              {player.nickname ? `(${player.nickname})` : ""}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <FormControl>
+                        <PlayerCombobox
+                          players={playersListData}
+                          value={field.value}
+                          placeholder="Select a player to fine"
+                          onChange={(playerId) => {
+                            field.onChange(playerId);
+                            setSelectedPlayer(playerId);
+                          }}
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -480,18 +461,10 @@ useEffect(() => {
                             You can add mulitple fines at once.
                           </FormDescription>
                           <FormControl>
-                            <Input
-                              {...field}
-                              placeholder="add a quantity"
-                              type="number"
-                              value={field.value ?? 1}
-                              onChange={(e) => {
-                                const next = e.currentTarget.valueAsNumber;
-                                field.onChange(Number.isNaN(next) ? 1 : next);
-                              }}
-                              min={1}
-                              step={1}
-                              disabled={!!editMode} 
+                            <QuantityInput
+                              value={field.value}
+                              onChange={field.onChange}
+                              disabled={!!editMode}
                             />
                           </FormControl>
                           <FormMessage />

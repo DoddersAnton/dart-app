@@ -32,6 +32,7 @@ import {
 } from "../ui/dropdown-menu";
 import { Button } from "../ui/button";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Separator } from "../ui/separator";
 import React from "react";
 import {
@@ -207,10 +208,12 @@ function seasonKpiItem({
 function fixtureItem({
   fixtureData,
   activeTeamId,
+  detailHref,
   key,
 }: {
   fixtureData: FixtureListSummary;
   activeTeamId: number | null;
+  detailHref: string;
   key?: number;
 }) {
   // Derive win/loss from the active team context: check which side the active team is on,
@@ -237,7 +240,7 @@ function fixtureItem({
             <span>{fixtureData.matchLocation}</span>
           </div>
           <div className="flex items-center gap-1">
-            <Link href={`/fixtures/${fixtureData.id}`}>
+            <Link href={detailHref}>
               <Button variant="outline" size="sm" className="h-7 gap-1 text-xs">
                 <EyeIcon className="h-3.5 w-3.5" /> View
               </Button>
@@ -250,7 +253,7 @@ function fixtureItem({
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem className="dark:focus:bg-primary focus:bg-primary/50 cursor-pointer">
-                  <Link href={`/fixtures/${fixtureData.id}`} className="flex items-center gap-2">
+                  <Link href={detailHref} className="flex items-center gap-2">
                     <EyeIcon className="h-4 w-4" /> View Match
                   </Link>
                 </DropdownMenuItem>
@@ -330,8 +333,25 @@ function fixtureItem({
 }
 
 export default function EnhancedFixtureCard(props: EnhancedFixtureCardProps) {
-  const [seasonFilter, setSeasonFilter] = React.useState<string | null>(null);
   const { activeTeamId } = useTeam();
+
+  // Season filter + tab live in the URL so they survive opening a fixture
+  // (browser Back / the fixture breadcrumb return to the same filtered view).
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const seasonFilter = searchParams.get("season");
+  const tab = searchParams.get("tab") ?? "matches";
+  const setParam = (key: string, value: string | null) => {
+    const next = new URLSearchParams(searchParams.toString());
+    if (value) next.set(key, value);
+    else next.delete(key);
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+  const setSeasonFilter = (value: string | null) => setParam("season", value);
+  const listQuery = searchParams.toString();
+  const detailHrefFor = (id: number) => `/fixtures/${id}${listQuery ? `?${listQuery}` : ""}`;
 
   const availabilityByFixture = React.useMemo(() => {
     const map = new Map<number, FixtureAvailabilityDetail>();
@@ -404,7 +424,7 @@ export default function EnhancedFixtureCard(props: EnhancedFixtureCardProps) {
         </div>
       </div>
 
-      <Tabs defaultValue="matches" className="w-full mt-2">
+      <Tabs value={tab} onValueChange={(v) => setParam("tab", v === "matches" ? null : v)} className="w-full mt-2">
         <TabsList className="w-full">
           <TabsTrigger value="matches" className="flex-1 text-xs">Matches</TabsTrigger>
           <TabsTrigger value="overview" className="flex-1 text-xs">Season</TabsTrigger>
@@ -423,7 +443,7 @@ export default function EnhancedFixtureCard(props: EnhancedFixtureCardProps) {
             })
             .map((fixture) => (
               <div key={fixture.id} className="mb-4 mx-auto">
-                {fixtureItem({ fixtureData: fixture, activeTeamId, key: fixture.id })}
+                {fixtureItem({ fixtureData: fixture, activeTeamId, detailHref: detailHrefFor(fixture.id), key: fixture.id })}
               </div>
             ))}
         </TabsContent>
@@ -474,7 +494,7 @@ export default function EnhancedFixtureCard(props: EnhancedFixtureCardProps) {
                   <Card key={fixture.id}>
                     <CardContent className="py-3 px-3">
                       <div className="flex flex-col gap-2">
-                        <Link href={`/fixtures/${fixture.id}`} className="block">
+                        <Link href={detailHrefFor(fixture.id)} className="block">
                           <p className="text-sm font-medium leading-tight">
                             {fixture.homeTeam}
                             <span className="text-muted-foreground font-normal"> vs </span>

@@ -16,7 +16,7 @@ export default async function PlayerLayout({
     <SidebarProvider>
       <AppSidebar items={getPlayerSidebarItems(playerId)} />
 
-      <SidebarInset className="mt-[88px]">
+      <SidebarInset className="mt-(--nav-height)">
         <header className="flex h-14 items-center gap-2 border-b px-2">
           <SidebarTrigger />
           <h1 className="text-sm font-semibold">Player Profile</h1>

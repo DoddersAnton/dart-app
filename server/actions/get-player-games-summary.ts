@@ -123,6 +123,16 @@ export async function getGamesSummaryBySeason(activeTeamId?: number | null) {
     const games = await db.query.games.findMany();
     const gamePlayers = await db.query.gamePlayers.findMany();
 
+    // With an explicit team, stats are for its current members only (not former
+    // players or opponents). Without one (player dashboards) keep every player.
+    const scopeToTeam = !!activeTeamId && !!appTeam;
+    const memberIds = scopeToTeam && appTeam
+      ? new Set(
+          (await db.query.playerTeams.findMany({ where: (pt) => eq(pt.teamId, appTeam.id) })).map((pt) => pt.playerId),
+        )
+      : null;
+    const teamPlayers = memberIds ? players.filter((p) => memberIds.has(p.id)) : players;
+
     const seasons = [...new Set(fixtures.map(f => f.season))];
     const summaries: GamesSummary[] = [];
 
@@ -142,7 +152,7 @@ export async function getGamesSummaryBySeason(activeTeamId?: number | null) {
 
       const gameTypesSummaries: GameTypeSummary[] = [];
 
-      for (const player of players) {
+      for (const player of teamPlayers) {
         const playerSummaries = new Map<GameTypeSummary["gameType"], GameTypeSummary>([
           ["Singles", createEmptySummary(player.id, player.name, player.nickname ?? null, "Singles")],
           ["Doubles", createEmptySummary(player.id, player.name, player.nickname ?? null, "Doubles")],
@@ -157,7 +167,10 @@ export async function getGamesSummaryBySeason(activeTeamId?: number | null) {
           if (!GAME_TYPES.includes(gameType)) continue;
 
           const gamePlayersForGame = playersByGameId.get(game.id) ?? [];
-          const hasPlayerInGame = gamePlayersForGame.some(pg => pg.playerId === player.id);
+          // Only games played for this team (legacy roster rows have no teamId).
+          const hasPlayerInGame = gamePlayersForGame.some(
+            pg => pg.playerId === player.id && (!scopeToTeam || pg.teamId == null || pg.teamId === appTeam?.id),
+          );
           if (!hasPlayerInGame) continue;
 
           uniqueMatchesPlayed.add(game.fixtureId);

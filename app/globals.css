@@ -19,7 +19,38 @@
   animation: active-border 1.4s ease-in-out infinite;
 }
 
+/* Loading placeholder: muted block with a soft highlight sweeping across. */
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--muted);
+}
+
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--foreground) 9%, transparent),
+    transparent
+  );
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after { animation: none; }
+}
+
 :root {
+  /* Height of the fixed top nav — set at runtime by the nav; this is the fallback. */
+  --nav-height: 57px;
   --color-wins: hsl(140, 70%, 45%);
   --color-losses: hsl(0, 70%, 55%);
   --sidebar: hsl(0 0% 98%);

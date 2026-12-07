@@ -53,18 +53,17 @@ export function PlayerFinesSummary({ playerFinesData, myPlayerId, seasons = [] }
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const dates = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          playerFinesData
-            .map((item) => item.matchDate)
-            .filter((date): date is string => Boolean(date))
-            .map((date) => new Date(date).toLocaleDateString("en-GB")),
-        ),
-      ).sort((a, b) => new Date(b).getTime() - new Date(a).getTime()),
-    [playerFinesData],
-  );
+  // Distinct match dates, newest first. Sort on the real date — the en-GB label
+  // (dd/mm/yyyy) can't be parsed back reliably (it reads as mm/dd/yyyy).
+  const dates = useMemo(() => {
+    const byLabel = new Map<string, number>();
+    for (const item of playerFinesData) {
+      if (!item.matchDate) continue;
+      const d = new Date(item.matchDate);
+      byLabel.set(d.toLocaleDateString("en-GB"), dayStart(d));
+    }
+    return [...byLabel.entries()].sort((a, b) => b[1] - a[1]).map(([label]) => label);
+  }, [playerFinesData]);
 
   const players = useMemo(
     () => Array.from(new Set(playerFinesData.map((item) => item.player))).sort(),

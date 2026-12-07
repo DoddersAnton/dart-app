@@ -94,7 +94,11 @@ export function AppSidebar({ items, className }: AppSidebarProps) {
   }
 
   return (
-    <Sidebar collapsible="icon" className={cn("mt-[75px]", className)}>
+    <Sidebar
+      collapsible="icon"
+      // Sit flush under the fixed top nav (its height is published as --nav-height).
+      className={cn("top-(--nav-height) h-[calc(100svh-var(--nav-height))]", className)}
+    >
       <SidebarContent>
         <SidebarMenu>
           {items.map((item) => renderItem(item))}

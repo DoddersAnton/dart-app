@@ -7,6 +7,7 @@ import { getFixturesAvailabilitySummary } from "@/server/actions/get-fixtures-av
 import { getPlayerByUserId } from "@/server/actions/get-player-by-user-id";
 import { currentUser } from "@clerk/nextjs/server";
 import { getActiveTeamId } from "@/lib/permissions";
+import { Suspense } from "react";
 export const dynamic = "force-dynamic";
 
 export default async function FixturesPage() {
@@ -44,13 +45,16 @@ export default async function FixturesPage() {
 
     return (
         <div className="w-full px-2 mx-auto lg:w-[80%] mt-24">
-            <EnhancedFixtureCard
-                data={fixtureList.success}
-                kpis={fixtureKpis.success}
-                playerGameSummary={playerList.success}
-                availabilitySummary={availabilitySummary}
-                linkedPlayerId={linkedPlayer?.id ?? null}
-            />
+            {/* Suspense: the card reads its filters from the URL (useSearchParams). */}
+            <Suspense>
+                <EnhancedFixtureCard
+                    data={fixtureList.success}
+                    kpis={fixtureKpis.success}
+                    playerGameSummary={playerList.success}
+                    availabilitySummary={availabilitySummary}
+                    linkedPlayerId={linkedPlayer?.id ?? null}
+                />
+            </Suspense>
         </div>
     );
 }

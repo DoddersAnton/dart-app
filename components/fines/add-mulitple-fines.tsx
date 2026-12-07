@@ -51,7 +51,7 @@ import {
 import { Textarea } from "../ui/textarea";
 import { format } from "date-fns";
 import { MultiSelect } from "../ui/multi-select";
-import { Input } from "../ui/input";
+import QuantityInput from "./quantity-input";
 
 
 interface FormProps {
@@ -88,6 +88,7 @@ export default function MultipleFineForm({playersListData, finesListData, active
     resolver: zodResolver(createMulitplePlayerFineSchema),
     defaultValues: {
       notes: "",
+      quantity: 1,
       teamId: activeTeamId ?? undefined,
     },
     mode: "onChange",
@@ -188,7 +189,6 @@ useEffect(() => {
                 )}
                 className="space-y-4"
               >
-                <div className="grid w-full items-center gap-4"></div>
                   <FormField
                     control={form.control}
                     name="playerIds"
@@ -391,15 +391,7 @@ useEffect(() => {
                             You can add mulitple fines at once.
                           </FormDescription>
                           <FormControl>
-                            <Input
-                              {...field}
-                              placeholder="add a quantity"
-                              type="number"
-                              defaultValue={1}
-                              min={1}
-                              step={1}
-                             
-                            />
+                            <QuantityInput value={field.value} onChange={field.onChange} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>

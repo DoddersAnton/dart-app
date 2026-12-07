@@ -610,7 +610,7 @@ const { execute, status } = useAction(createFixture, {
                   </AccordionItem>
                 </Accordion>
 
-                <CardFooter className="flex justify-between px-0">
+                <CardFooter className="flex justify-between">
                   <Button
                     type="button"
                     variant="outline"
