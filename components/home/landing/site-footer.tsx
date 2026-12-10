@@ -72,9 +72,9 @@ export default function SiteFooter() {
         whileInView={{ y: "0%", opacity: 1 }}
         viewport={{ once: true, margin: "-10%" }}
         transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none mt-12 select-none text-center text-[30vw] font-black leading-[0.75] tracking-[-0.07em] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.14)] md:text-[24vw]"
+        className="pointer-events-none mt-12 select-none text-center text-[30vw] font-black leading-[0.75] tracking-[-0.07em] text-outline [--outline-color:rgb(255_255_255/0.14)] [--outline-width:1px] md:text-[24vw]"
       >
-        SGOR<span className="text-green-500/20 [-webkit-text-stroke:0]">+</span>
+        SGOR<span className="text-green-500/20 [-webkit-text-stroke:0px]">+</span>
       </motion.p>
 
       <div className="relative border-t border-white/10">

@@ -244,12 +244,33 @@ export default function DartboardScene({ scrollTrigger }: { scrollTrigger?: stri
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       const narrow = w / h < 1.05;
-      const scale = narrow ? 0.46 : 0.76;
-      // Keep the whole board in frame: hug the right edge of the visible area.
-      const halfWidth = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 5 * camera.aspect;
-      const x = Math.min(1.7, halfWidth - R.board * scale - 0.12);
-      rig.position.set(narrow ? 0 : x, narrow ? 0.62 : 0, 0);
-      rig.scale.setScalar(scale);
+      // Visible half-extents of the z=0 plane (camera sits at z=5).
+      const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 5;
+      const halfWidth = halfHeight * camera.aspect;
+      if (narrow) {
+        // Phones/tall screens: board sits in the top band, clear of the fixed
+        // nav (which overlays the hero) with headroom for the dart's flights.
+        // Fit the board between the nav and the top of the hero copy so it
+        // never runs under either, shrinking on short screens.
+        const navPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-height")) || 57;
+        const copy = container.parentElement?.querySelector<HTMLElement>("[data-hero-copy]");
+        const copyTopPx = copy
+          ? copy.getBoundingClientRect().top - container.getBoundingClientRect().top
+          : h * 0.5;
+        const pxToWorld = halfHeight / (h / 2);
+        const top = halfHeight - (navPx + 14) * pxToWorld;
+        const bottom = halfHeight - (copyTopPx - 10) * pxToWorld;
+        const fitRadius = Math.max(0.2, (top - bottom) / 2);
+        const scale = Math.min(0.46, (halfWidth - 0.08) / R.board, fitRadius / R.board);
+        rig.position.set(0, top - R.board * scale, 0);
+        rig.scale.setScalar(scale);
+      } else {
+        // Keep the whole board in frame: hug the right edge of the visible area.
+        const scale = Math.min(0.76, (halfHeight - 0.1) / R.board);
+        const x = Math.min(1.7, halfWidth - R.board * scale - 0.12);
+        rig.position.set(x, 0, 0);
+        rig.scale.setScalar(scale);
+      }
     };
     layout();
 

@@ -20,6 +20,18 @@
 }
 
 /* Loading placeholder: muted block with a soft highlight sweeping across. */
+/* Outline display type. -webkit-text-stroke alone traces every contour of the
+   glyph — including the overlapping ones inside variable/system fonts — which
+   shows up as broken, blocky lines through letters. Painting a double-width
+   stroke *under* a background-coloured fill hides the inner half and those
+   internal contours, leaving a clean outline. Set --outline-fill to the
+   colour behind the text. */
+.text-outline {
+  color: var(--outline-fill, #09090b);
+  -webkit-text-stroke: calc(var(--outline-width, 1.5px) * 2) var(--outline-color, rgb(255 255 255 / 0.9));
+  paint-order: stroke fill;
+}
+
 @keyframes shimmer {
   100% { transform: translateX(100%); }
 }

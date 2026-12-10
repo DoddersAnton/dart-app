@@ -18,7 +18,7 @@ function Row({ outline, reverse }: { outline?: boolean; reverse?: boolean }) {
         <span key={i} className="flex items-center">
           <span
             className={`px-6 text-6xl font-black uppercase tracking-tight sm:text-8xl ${
-              outline ? "text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.35)]" : "text-white"
+              outline ? "text-outline [--outline-color:rgb(255_255_255/0.35)]" : "text-white"
             }`}
           >
             {phrase}

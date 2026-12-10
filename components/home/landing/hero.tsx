@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { OutlineText } from "./outline-text";
 
 // Three.js is heavy and browser-only — load the scene after first paint.
 const DartboardScene = dynamic(() => import("./dartboard-scene"), { ssr: false });
@@ -38,6 +39,7 @@ export default function LandingHero({
 
       <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-14 pt-(--nav-height) sm:px-8 md:justify-center md:pb-0">
         <motion.p
+          data-hero-copy
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: baseDelay - 0.3, duration: 0.6 }}
@@ -65,9 +67,9 @@ export default function LandingHero({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: baseDelay + 0.5, duration: 0.7 }}
-          className="mt-2 text-3xl font-black uppercase tracking-tight text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.9)] sm:text-5xl"
+          className="mt-2 text-3xl font-black uppercase tracking-tight sm:text-5xl"
         >
-          Aim higher.
+          <OutlineText text="AIM HIGHER." />
         </motion.p>
 
         <motion.p
