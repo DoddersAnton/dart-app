@@ -478,3 +478,74 @@ export const leagueStatus = pgTable("league_status", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+// ── Tournaments ──────────────────────────────────────────────────────────────
+// Single-elimination knockout events run by a team. Entrants can be linked to a
+// player record and/or a team in the division, or entered by name only (guests).
+// The bracket is stored as one row per match slot: round 1..N, position 0-based
+// within the round. The winner of (round r, position p) feeds (r+1, floor(p/2)),
+// slot 1 when p is even, slot 2 when odd — so no "next match" pointers are kept.
+export const tournaments = pgTable("tournaments", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  // Owning team — the active team when the tournament was created.
+  teamId: integer("team_id").notNull().references(() => team.id, { onDelete: "cascade" }),
+  divisionId: integer("division_id").references(() => division.id, { onDelete: "set null" }),
+  eventDate: timestamp("event_date"),
+  location: varchar("location", { length: 255 }),
+  // Best-of legs per match, and an optional longer best-of for the final.
+  legsPerMatch: integer("legs_per_match").default(3).notNull(),
+  finalLegs: integer("final_legs"),
+  // "setup" (no draw yet) | "in_progress" | "complete"
+  status: varchar("status", { length: 20 }).default("setup").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [index("tournaments_team_idx").on(table.teamId)]);
+
+export const tournamentEntrants = pgTable("tournament_entrants", {
+  id: serial("id").primaryKey(),
+  tournamentId: integer("tournament_id").notNull().references(() => tournaments.id, { onDelete: "cascade" }),
+  // Linked player record (null for a guest entered by name).
+  playerId: integer("player_id").references(() => players.id, { onDelete: "set null" }),
+  // Display name — copied from the player at entry so the bracket survives player edits/deletes.
+  name: varchar("name", { length: 255 }).notNull(),
+  teamId: integer("team_id").references(() => team.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("tournament_entrants_tournament_idx").on(table.tournamentId),
+  uniqueIndex("tournament_entrants_tournament_player_unique").on(table.tournamentId, table.playerId),
+]);
+
+export const tournamentMatches = pgTable("tournament_matches", {
+  id: serial("id").primaryKey(),
+  tournamentId: integer("tournament_id").notNull().references(() => tournaments.id, { onDelete: "cascade" }),
+  round: integer("round").notNull(),
+  position: integer("position").notNull(),
+  entrant1Id: integer("entrant1_id").references(() => tournamentEntrants.id, { onDelete: "set null" }),
+  entrant2Id: integer("entrant2_id").references(() => tournamentEntrants.id, { onDelete: "set null" }),
+  legs1: integer("legs1"),
+  legs2: integer("legs2"),
+  winnerId: integer("winner_id").references(() => tournamentEntrants.id, { onDelete: "set null" }),
+  // Round-1 slot with only one entrant: they advance without playing.
+  isBye: boolean("is_bye").default(false).notNull(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  uniqueIndex("tournament_matches_slot_unique").on(table.tournamentId, table.round, table.position),
+]);
+
+export const tournamentsRelations = relations(tournaments, ({ one, many }) => ({
+  team: one(team, { fields: [tournaments.teamId], references: [team.id] }),
+  division: one(division, { fields: [tournaments.divisionId], references: [division.id] }),
+  entrants: many(tournamentEntrants),
+  matches: many(tournamentMatches),
+}));
+
+export const tournamentEntrantsRelations = relations(tournamentEntrants, ({ one }) => ({
+  tournament: one(tournaments, { fields: [tournamentEntrants.tournamentId], references: [tournaments.id] }),
+  player: one(players, { fields: [tournamentEntrants.playerId], references: [players.id] }),
+  team: one(team, { fields: [tournamentEntrants.teamId], references: [team.id] }),
+}));
+
+export const tournamentMatchesRelations = relations(tournamentMatches, ({ one }) => ({
+  tournament: one(tournaments, { fields: [tournamentMatches.tournamentId], references: [tournaments.id] }),
+}));
